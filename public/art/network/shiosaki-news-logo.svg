@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -7 344 108" width="344" height="108" role="img" aria-label="SHIOSAKI NEWS">
+  <defs>
+    <linearGradient id="nwCase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe58a"/>
+      <stop offset="52%" stop-color="#dc961e"/>
+      <stop offset="100%" stop-color="#874c06"/>
+    </linearGradient>
+    <linearGradient id="nwPaper" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#fffdf7"/>
+      <stop offset="62%" stop-color="#f5e4c2"/>
+      <stop offset="100%" stop-color="#dec18b"/>
+    </linearGradient>
+    <linearGradient id="nwPlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d2510"/>
+      <stop offset="60%" stop-color="#1f1207"/>
+      <stop offset="100%" stop-color="#100903"/>
+    </linearGradient>
+    <linearGradient id="nwRim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffeba8"/>
+      <stop offset="65%" stop-color="#e8ad3a"/>
+      <stop offset="100%" stop-color="#d93829"/>
+    </linearGradient>
+    <linearGradient id="nwBanner" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffe066"/>
+      <stop offset="55%" stop-color="#f5ba33"/>
+      <stop offset="100%" stop-color="#e39a19"/>
+    </linearGradient>
+    <linearGradient id="nwWord" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="76%" stop-color="#fae9c5"/>
+      <stop offset="100%" stop-color="#e6be72"/>
+    </linearGradient>
+    <filter id="nwShadow" x="-8%" y="-8%" width="118%" height="122%">
+      <feDropShadow dx="2.5" dy="3.5" stdDeviation="0" flood-color="#090502" flood-opacity="0.92"/>
+    </filter>
+  </defs>
+
+  <g transform="skewX(-6) translate(11, 0)" filter="url(#nwShadow)">
+    <!-- Right Nameplate Bar -->
+    <rect x="78" y="13" width="246" height="72" rx="12" fill="#0d0703" stroke="#fff4d6" stroke-width="3.6"/>
+    <rect x="84" y="19" width="234" height="60" rx="8" fill="url(#nwPlate)" stroke="url(#nwRim)" stroke-width="2.2"/>
+    <path d="M87 21 H315 L309 38 H87 Z" fill="#ffe8b0" opacity="0.10"/>
+
+    <!-- Ultra-legible top wordmark: SHIOSAKI -->
+    <text x="203" y="46.5" text-anchor="middle"
+          font-family="'Arial Black', 'Segoe UI Black', 'Helvetica Neue', Impact, sans-serif"
+          font-size="31" font-weight="900" letter-spacing="1.2"
+          fill="url(#nwWord)" stroke="#120a04" stroke-width="2.6" paint-order="stroke">SHIOSAKI</text>
+
+    <!-- High-contrast full-width channel banner: NEWS (dark espresso ink on bright 24K amber-gold!) -->
+    <rect x="93" y="52.5" width="218" height="23.5" rx="5.5" fill="url(#nwBanner)" stroke="#120a04" stroke-width="1.6"/>
+    <circle cx="110" cy="64.2" r="3.8" fill="#c9291e"/>
+    <circle cx="294" cy="64.2" r="3.8" fill="#c9291e"/>
+    <text x="202" y="71.2" text-anchor="middle"
+          font-family="'Arial Black', 'Segoe UI Black', 'Helvetica Neue', sans-serif"
+          font-size="20.5" font-weight="900" letter-spacing="4.8"
+          fill="#140902">NEWS</text>
+
+    <!-- Editorial pen nib crown above badge -->
+    <polygon points="45,2 35,14 55,14" fill="#ffe07d" stroke="#120a04" stroke-width="2.3" stroke-linejoin="round"/>
+    <line x1="45" y1="4" x2="45" y2="11" stroke="#120a04" stroke-width="1.8"/>
+    <circle cx="45" cy="11" r="1.8" fill="#d93025"/>
+
+    <!-- Left Iconic Folded Broadsheet Newspaper Badge (clean, bold silhouette — zero microscopic clutter!) -->
+    <rect x="4" y="13" width="82" height="72" rx="16" fill="url(#nwCase)" stroke="#120a04" stroke-width="4.2"/>
+    <path d="M18 17 H72" stroke="#fff7db" stroke-width="2.4" stroke-linecap="round" opacity="0.88"/>
+
+    <!-- Back folded sheet + front crisp broadsheet page -->
+    <rect x="19" y="25" width="56" height="51" rx="7" fill="#c99f62" stroke="#120a04" stroke-width="2.4"/>
+    <rect x="13" y="21" width="56" height="54" rx="7" fill="url(#nwPaper)" stroke="#120a04" stroke-width="3"/>
+
+    <!-- Bold newspaper masthead banner + imperial red seal -->
+    <rect x="19" y="27" width="33" height="6.5" rx="1.6" fill="#1a0e05"/>
+    <circle cx="60" cy="30.2" r="4.5" fill="#d62d22" stroke="#120a04" stroke-width="1.5"/>
+    <line x1="19" y1="38" x2="64" y2="38" stroke="#855a26" stroke-width="2"/>
+
+    <!-- Bold manga art block + crisp column lines -->
+    <rect x="19" y="42" width="21" height="17" rx="2" fill="#e6c487" stroke="#1a0e05" stroke-width="2"/>
+    <path d="M21.5 55.5 L27 48 L32 53 L37.5 46.5" fill="none" stroke="#a63c14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="44" y1="44.5" x2="63" y2="44.5" stroke="#1a0e05" stroke-width="3" stroke-linecap="round"/>
+    <line x1="44" y1="50.5" x2="61" y2="50.5" stroke="#4f3317" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="44" y1="56.5" x2="63" y2="56.5" stroke="#4f3317" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Bottom bold crimson press rule -->
+    <rect x="19" y="63.5" width="45" height="6" rx="2" fill="#cc291f" stroke="#120a04" stroke-width="1.5"/>
+  </g>
+</svg>
