@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "totalSongs": 2,
+  "albums": [
+    "Public Domain Templates"
+  ],
+  "songs": [
+    {
+      "id": "pd-canon-in-d-template",
+      "title": "Canon in D (1680 Public Domain Template)",
+      "titleNative": "Johann Pachelbel \u00b7 1680",
+      "artist": "Public Domain (Pre-1931)",
+      "album": "Public Domain Templates",
+      "category": "public_domain",
+      "language": "Instrumental",
+      "bpm": 84,
+      "key": "D major",
+      "duration": 11.43,
+      "occasion": "Clean MIT open-engine starter template. Search GitHub Songs & Albums (carlosfalai/shiosaki-song-vault) or compile your own tracks with tools/compile_song_pack.py.",
+      "isOperaBoss": false,
+      "audioUrl": "",
+      "coverUrl": "",
+      "videoUrl": "",
+      "clipFrames": [],
+      "lyricsUrl": null,
+      "chartUrl": "./data/charts/pd-canon-in-d-template.json",
+      "radar": {
+        "melody": 82,
+        "chords": 86,
+        "twoHand": 78,
+        "speed": 64,
+        "expression": 84
+      },
+      "noteCounts": {
+        "1": 16,
+        "2": 20,
+        "3": 20,
+        "4": 24,
+        "5": 28
+      },
+      "rank": 1,
+      "starCost": 0
+    },
+    {
+      "id": "pd-ode-to-joy-template",
+      "title": "Ode to Joy (1824 Public Domain Template)",
+      "titleNative": "Ludwig van Beethoven \u00b7 1824",
+      "artist": "Public Domain (Pre-1931)",
+      "album": "Public Domain Templates",
+      "category": "public_domain",
+      "language": "Instrumental",
+      "bpm": 112,
+      "key": "C major",
+      "duration": 8.57,
+      "occasion": "5-finger beginner piano starter template with 5-tier LUMI charts.",
+      "isOperaBoss": false,
+      "audioUrl": "",
+      "coverUrl": "",
+      "videoUrl": "",
+      "clipFrames": [],
+      "lyricsUrl": null,
+      "chartUrl": "./data/charts/pd-ode-to-joy-template.json",
+      "radar": {
+        "melody": 82,
+        "chords": 86,
+        "twoHand": 78,
+        "speed": 64,
+        "expression": 84
+      },
+      "noteCounts": {
+        "1": 16,
+        "2": 20,
+        "3": 20,
+        "4": 24,
+        "5": 28
+      },
+      "rank": 1,
+      "starCost": 0
+    }
+  ]
+}

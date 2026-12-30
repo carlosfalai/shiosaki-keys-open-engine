@@ -1,0 +1,1546 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shiosaki Keys & DAWG Open Engine API",
+    "version": "1.5.0",
+    "description": "100% free creator platform REST API and Live Multiplayer LUMI Jam signaling protocol for Shiosaki Keys Open Engine (MIT License). Zero upload fees and 0% platform cut. Supports $0 client-prebaked 5-tier LUMI piano drops, followed-artist release notifications, rolling 100-cap Autopilot Music Boards, shareable playlists and albums, offline DLC packs, GitHub topic:shiosaki-keys-songs album discovery, peer-to-peer PayPal/Zelle/Venmo QR codes, Airbnb-style Teacher Studios with 0%-cut booking links, and live multiplayer WebSocket + WebRTC jam rooms.",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://hub.instanthpi.ai/dawg-api",
+      "description": "Production Public REST & WebSocket API"
+    }
+  ],
+  "tags": [
+    { "name": "Health", "description": "Service health check" },
+    { "name": "Accounts", "description": "Creator profiles, preferences, and zero-oversight direct tip links" },
+    { "name": "Songs", "description": "$0 pre-baked song drops, lookups, counters, reports, and thread replies" },
+    { "name": "Boards", "description": "Autopilot rolling 100-cap music boards with bump limit and tripcodes" },
+    { "name": "Collections", "description": "Shareable playlists (DAWG-P-*), albums (DAWG-A-*), and universal code resolution" },
+    { "name": "Social", "description": "Follows, mutual friends, and artist full catalogs" },
+    { "name": "Teachers", "description": "Airbnb-style Teacher Studios and hosted interactive browser lessons" },
+    { "name": "Jam", "description": "Live multiplayer LUMI jam room discovery and WebSocket/WebRTC signaling" },
+    { "name": "GitHub", "description": "Connect public creator GitHub song/album repositories for global in-game discovery and 1-click sharing" }
+  ],
+  "paths": {
+    "/github/repos/connect": {
+      "post": {
+        "tags": ["GitHub"],
+        "summary": "Verify and connect a public GitHub song/album repository to Shiosaki Keys",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["repo"],
+                "properties": {
+                  "repo": { "type": "string", "description": "owner/repo or https://github.com/owner/repo" },
+                  "branch": { "type": "string", "default": "main" },
+                  "accountId": { "type": "string" },
+                  "handle": { "type": "string" },
+                  "displayName": { "type": "string" },
+                  "tipUrl": { "type": "string" },
+                  "tipHandle": { "type": "string" },
+                  "tipQrData": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Existing connected repository refreshed" },
+          "201": { "description": "Repository verified and connected globally" },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/github/repos": {
+      "get": {
+        "tags": ["GitHub"],
+        "summary": "List community-connected GitHub song and album repositories",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 40, "maximum": 50 } }
+        ],
+        "responses": {
+          "200": { "description": "Connected repositories list" }
+        }
+      }
+    },
+    "/github/repos/{owner}/{repo}": {
+      "delete": {
+        "tags": ["GitHub"],
+        "summary": "Disconnect a creator's GitHub repository",
+        "parameters": [
+          { "name": "owner", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "repo", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "accountId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Repository disconnected" },
+          "403": { "description": "Caller does not own this connected repository" },
+          "404": { "description": "Repository not found" }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Check API service health",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "service": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/register": {
+      "post": {
+        "tags": ["Accounts"],
+        "summary": "Create or update a creator account profile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["handle"],
+                "properties": {
+                  "accountId": { "type": "string", "maxLength": 48 },
+                  "handle": { "type": "string", "minLength": 3, "maxLength": 20 },
+                  "displayName": { "type": "string", "minLength": 2, "maxLength": 28 },
+                  "bio": { "type": "string", "maxLength": 140 },
+                  "breed": { "type": "string", "default": "shiba" },
+                  "ageTier": { "type": "string", "enum": ["adult", "teen"], "default": "adult" },
+                  "tipUrl": { "type": "string", "format": "uri", "maxLength": 220, "description": "Optional allowlisted HTTPS direct tip URL (0% cut)" },
+                  "tipLabel": { "type": "string", "maxLength": 48 },
+                  "tipHandle": { "type": "string", "maxLength": 100, "description": "Optional plain payment handle (e.g. Zelle: artist@domain.com or PayPal: @myband)" },
+                  "tipQrData": { "type": "string", "pattern": "^$|^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{32,130000}$", "description": "Optional custom PNG/JPEG/WebP QR code data URL (SVG/HTML rejected)" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Existing account updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccountResponse" } } } },
+          "201": { "description": "New account created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AccountResponse" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "description": "Age restriction error" }
+        }
+      }
+    },
+    "/account/{id}": {
+      "get": {
+        "tags": ["Accounts"],
+        "summary": "Get creator account profile",
+        "parameters": [{ "$ref": "#/components/parameters/AccountId" }],
+        "responses": {
+          "200": {
+            "description": "Account profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "account": { "$ref": "#/components/schemas/AccountProfile" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Accounts"],
+        "summary": "Delete account and all hosted songs, collections, follows, and teacher listings",
+        "parameters": [{ "$ref": "#/components/parameters/AccountId" }],
+        "responses": {
+          "200": {
+            "description": "Account deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "deleted": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/{id}/preferences": {
+      "patch": {
+        "tags": ["Accounts"],
+        "summary": "Update profile preferences and allowlisted direct tip URL",
+        "parameters": [{ "$ref": "#/components/parameters/AccountId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": { "type": "string", "maxLength": 28 },
+                  "bio": { "type": "string", "maxLength": 140 },
+                  "breed": { "type": "string", "maxLength": 24 },
+                  "explicitOptIn": { "type": "boolean" },
+                  "tipUrl": { "type": "string", "maxLength": 220 },
+                  "tipLabel": { "type": "string", "maxLength": 48 },
+                  "tipHandle": { "type": "string", "maxLength": 100 },
+                  "tipQrData": { "type": "string", "pattern": "^$|^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{32,130000}$" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferences updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "explicitOptIn": { "type": "boolean" },
+                    "tipUrl": { "type": "string" },
+                    "tipLabel": { "type": "string" },
+                    "tipHandle": { "type": "string" },
+                    "tipQrData": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/account/{id}/notifications": {
+      "get": {
+        "tags": ["Accounts", "Social"],
+        "summary": "List followed-artist new release notifications (hydrated for 1-click LUMI play)",
+        "parameters": [
+          { "$ref": "#/components/parameters/AccountId" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 25 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Followed-artist release notifications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "unreadCount": { "type": "integer" },
+                    "notifications": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/ReleaseNotification" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/{id}/notifications/ack": {
+      "post": {
+        "tags": ["Accounts", "Social"],
+        "summary": "Mark one or all followed-artist release notifications as read",
+        "parameters": [{ "$ref": "#/components/parameters/AccountId" }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notifId": { "type": "string", "description": "Single notification ID to mark read" },
+                  "all": { "type": "boolean", "default": false, "description": "Set true to mark every notification read" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notifications acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "unreadCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artist/songs": {
+      "get": {
+        "tags": ["Songs"],
+        "summary": "List live community songs",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 30 } },
+          { "name": "code", "in": "query", "schema": { "type": "string" }, "description": "Optional DAWG-S-XXXX filter" },
+          { "name": "includeExplicit", "in": "query", "schema": { "type": "string", "enum": ["0", "1"], "default": "0" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of live songs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "songs": { "type": "array", "items": { "$ref": "#/components/schemas/CommunitySong" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artist/songs/free-prebaked": {
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Publish a $0 client-prebaked 5-tier song to the Public Vault and Autopilot Boards",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/FreePrebakedRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Song published free",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "status": { "type": "string", "enum": ["free_live"] },
+                    "shareCode": { "type": "string", "example": "DAWG-S-7K4M" },
+                    "song": { "$ref": "#/components/schemas/CommunitySong" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "502": { "description": "Upstream vault or storage upload failed" }
+        }
+      }
+    },
+    "/artist/songs/by-code/{code}": {
+      "get": {
+        "tags": ["Songs"],
+        "summary": "Look up a live song by share code (DAWG-S-XXXX)",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matched song",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "song": { "$ref": "#/components/schemas/CommunitySong" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/artist/songs/{id}/play": {
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Record a song play and bump board order (up to 50 bumps)",
+        "parameters": [{ "$ref": "#/components/parameters/SongId" }],
+        "responses": {
+          "200": {
+            "description": "Play recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "playCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/artist/songs/{id}/motion": {
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Boost a song (once per accountId) and bump board order",
+        "parameters": [{ "$ref": "#/components/parameters/SongId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["accountId"],
+                "properties": {
+                  "accountId": { "type": "string", "maxLength": 48 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Boost recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "motionCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/artist/songs/{id}/share": {
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Increment song share count",
+        "parameters": [{ "$ref": "#/components/parameters/SongId" }],
+        "responses": {
+          "200": {
+            "description": "Share recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "shareCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/artist/songs/{id}/report": {
+      "post": {
+        "tags": ["Songs"],
+        "summary": "Report a song (auto-hides at 3 unique reports)",
+        "parameters": [{ "$ref": "#/components/parameters/SongId" }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": { "type": "string", "maxLength": 120 },
+                  "reporterId": { "type": "string", "maxLength": 64 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Report recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "reportCount": { "type": "integer" },
+                    "autoHidden": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/artist/songs/{id}/replies": {
+      "get": {
+        "tags": ["Songs", "Boards"],
+        "summary": "List board replies / jam notes for a song",
+        "parameters": [{ "$ref": "#/components/parameters/SongId" }],
+        "responses": {
+          "200": {
+            "description": "Reply list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "replies": { "type": "array", "items": { "$ref": "#/components/schemas/BoardReply" } }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "post": {
+        "tags": ["Songs", "Boards"],
+        "summary": "Post a short kosher-filtered jam note reply (bumps song unless sage=true or bumpCount>=50)",
+        "parameters": [{ "$ref": "#/components/parameters/SongId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["body"],
+                "properties": {
+                  "body": { "type": "string", "minLength": 2, "maxLength": 180 },
+                  "authorName": { "type": "string", "default": "Anonymous", "maxLength": 28 },
+                  "tripcodePass": { "type": "string", "maxLength": 64 },
+                  "sage": { "type": "boolean", "default": false, "description": "If true, posts without bumping the thread" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reply created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "bumped": { "type": "boolean" },
+                    "reply": { "$ref": "#/components/schemas/BoardReply" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/boards": {
+      "get": {
+        "tags": ["Boards"],
+        "summary": "List all 7 Autopilot Music Boards with live counts and 100-cap pruning metadata",
+        "responses": {
+          "200": {
+            "description": "Board directory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "autoPruneCap": { "type": "integer", "example": 100 },
+                    "bumpLimit": { "type": "integer", "example": 50 },
+                    "boards": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string", "enum": ["all", "piano", "anime", "pop", "salsa", "classic", "b"] },
+                          "title": { "type": "string" },
+                          "liveCount": { "type": "integer" },
+                          "autoPruneCap": { "type": "integer" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/boards/{board}": {
+      "get": {
+        "tags": ["Boards"],
+        "summary": "List live songs on a specific Autopilot Board",
+        "parameters": [
+          {
+            "name": "board",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "enum": ["all", "piano", "anime", "pop", "salsa", "classic", "b"] }
+          },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 40 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["bump", "new", "top"], "default": "bump" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Board catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "board": { "type": "string" },
+                    "autoPruneCap": { "type": "integer" },
+                    "songs": { "type": "array", "items": { "$ref": "#/components/schemas/CommunitySong" } }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/collections": {
+      "get": {
+        "tags": ["Collections"],
+        "summary": "List shareable playlists and albums",
+        "parameters": [
+          { "name": "kind", "in": "query", "schema": { "type": "string", "enum": ["all", "playlist", "album"], "default": "all" } },
+          { "name": "owner", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 30 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Collection list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "collections": { "type": "array", "items": { "$ref": "#/components/schemas/SongCollection" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Collections"],
+        "summary": "Create a shareable playlist (DAWG-P-*) or album (DAWG-A-*)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "items"],
+                "properties": {
+                  "kind": { "type": "string", "enum": ["playlist", "album"], "default": "playlist" },
+                  "title": { "type": "string", "minLength": 2, "maxLength": 60 },
+                  "description": { "type": "string", "maxLength": 240 },
+                  "coverUrl": { "type": "string", "maxLength": 260 },
+                  "accountId": { "type": "string" },
+                  "artistHandle": { "type": "string" },
+                  "artistName": { "type": "string" },
+                  "tipUrl": { "type": "string", "maxLength": 220 },
+                  "tipLabel": { "type": "string", "maxLength": 48 },
+                  "tipHandle": { "type": "string", "maxLength": 100 },
+                  "tipQrData": { "type": "string", "pattern": "^$|^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{32,130000}$" },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "songId": { "type": "string" },
+                        "shareCode": { "type": "string" },
+                        "catalogId": { "type": "string" },
+                        "title": { "type": "string" },
+                        "artist": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Collection created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "shareCode": { "type": "string", "example": "DAWG-P-8N2Q" },
+                    "collection": { "$ref": "#/components/schemas/SongCollection" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/collections/by-code/{code}": {
+      "get": {
+        "tags": ["Collections"],
+        "summary": "Look up a playlist or album by DAWG-P-* or DAWG-A-* share code",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matched collection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "collection": { "$ref": "#/components/schemas/SongCollection" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/collections/{id}/download": {
+      "post": {
+        "tags": ["Collections"],
+        "summary": "Record an offline DLC download for a collection",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download count incremented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "downloadCount": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/codes/{code}": {
+      "get": {
+        "tags": ["Collections", "Songs", "Social"],
+        "summary": "Universal code resolver for DAWG-S-* songs, DAWG-P-*/DAWG-A-* collections, and @handle artist catalogs",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "viewerId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved song, collection, or artist catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "kind": { "type": "string", "enum": ["song", "playlist", "album", "artist"] },
+                    "song": { "$ref": "#/components/schemas/CommunitySong" },
+                    "collection": { "$ref": "#/components/schemas/SongCollection" },
+                    "artist": { "$ref": "#/components/schemas/ArtistProfile" }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/social/follow": {
+      "post": {
+        "tags": ["Social"],
+        "summary": "Follow or unfollow an artist",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["targetHandleOrId"],
+                "properties": {
+                  "accountId": { "type": "string" },
+                  "handle": { "type": "string" },
+                  "displayName": { "type": "string" },
+                  "targetHandleOrId": { "type": "string" },
+                  "action": { "type": "string", "enum": ["follow", "unfollow"], "default": "follow" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Follow status updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "action": { "type": "string" },
+                    "targetAccountId": { "type": "string" },
+                    "targetHandle": { "type": "string" },
+                    "isFollowing": { "type": "boolean" },
+                    "isFriend": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/social/{id}/friends": {
+      "get": {
+        "tags": ["Social"],
+        "summary": "List mutual friends, following, and followers for an account",
+        "parameters": [{ "$ref": "#/components/parameters/AccountId" }],
+        "responses": {
+          "200": {
+            "description": "Social graph",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "friends": { "type": "array", "items": { "$ref": "#/components/schemas/ArtistProfile" } },
+                    "following": { "type": "array", "items": { "$ref": "#/components/schemas/ArtistProfile" } },
+                    "followers": { "type": "array", "items": { "$ref": "#/components/schemas/ArtistProfile" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artists": {
+      "get": {
+        "tags": ["Social"],
+        "summary": "List public artist profiles",
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 30 } },
+          { "name": "viewerId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artist directory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "artists": { "type": "array", "items": { "$ref": "#/components/schemas/ArtistProfile" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/artists/{handleOrId}/catalog": {
+      "get": {
+        "tags": ["Social"],
+        "summary": "Get an artist's full public catalog (profile, songs, and collections)",
+        "parameters": [
+          { "name": "handleOrId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "viewerId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Artist catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "artist": { "$ref": "#/components/schemas/ArtistProfile" },
+                    "songs": { "type": "array", "items": { "$ref": "#/components/schemas/CommunitySong" } },
+                    "collections": { "type": "array", "items": { "$ref": "#/components/schemas/SongCollection" } }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/teachers": {
+      "get": {
+        "tags": ["Teachers"],
+        "summary": "Browse Airbnb-style Teacher Studios with filterable language, level, and search query",
+        "parameters": [
+          { "name": "lang", "in": "query", "schema": { "type": "string" } },
+          { "name": "level", "in": "query", "schema": { "type": "string" } },
+          { "name": "q", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 40 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Teacher studio listings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "teachers": { "type": "array", "items": { "$ref": "#/components/schemas/TeacherListing" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Teachers"],
+        "summary": "Create or update a Teacher Studio listing (0% platform cut, external booking URL allowlisted)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TeacherListingInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Teacher listing updated", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "teacher": { "$ref": "#/components/schemas/TeacherListing" } } } } } },
+          "201": { "description": "Teacher listing created", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "teacher": { "$ref": "#/components/schemas/TeacherListing" } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/teachers/{handleOrId}": {
+      "get": {
+        "tags": ["Teachers"],
+        "summary": "Get full Teacher Studio profile and all hosted interactive lessons",
+        "parameters": [
+          { "name": "handleOrId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Teacher profile and lessons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "teacher": { "$ref": "#/components/schemas/TeacherListing" },
+                    "lessons": { "type": "array", "items": { "$ref": "#/components/schemas/TeacherLesson" } }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/teachers/{handleOrId}/lessons": {
+      "post": {
+        "tags": ["Teachers"],
+        "summary": "Host an interactive song or mini-lesson on a Teacher Studio",
+        "parameters": [
+          { "name": "handleOrId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TeacherLessonInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lesson hosted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "lesson": { "$ref": "#/components/schemas/TeacherLesson" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/teachers/{handleOrId}/lessons/{lessonId}": {
+      "delete": {
+        "tags": ["Teachers"],
+        "summary": "Delete a hosted lesson owned by the teacher",
+        "parameters": [
+          { "name": "handleOrId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "lessonId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "accountId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lesson deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "deleted": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "403": { "description": "Not lesson owner" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/jam/rooms": {
+      "get": {
+        "tags": ["Jam"],
+        "summary": "List active public Live Multiplayer LUMI Jam Rooms",
+        "responses": {
+          "200": {
+            "description": "Active public jam rooms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "rooms": { "type": "array", "items": { "$ref": "#/components/schemas/JamRoomSummary" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jam/ws": {
+      "get": {
+        "tags": ["Jam"],
+        "summary": "WebSocket upgrade for Live Multiplayer LUMI Jam Rooms and WebRTC signaling",
+        "description": "Connect via wss://hub.instanthpi.ai/dawg-api/jam/ws. Relays room_state, note_on, note_off, sync_start, sync_stop, set_role, set_song, score_tick, cheer, rtc_signal, and p2p_song_meta.",
+        "parameters": [
+          { "name": "room", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "peerId", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "name", "in": "query", "schema": { "type": "string" } },
+          { "name": "tripcode", "in": "query", "schema": { "type": "string" } },
+          { "name": "role", "in": "query", "schema": { "type": "string", "enum": ["both", "R", "L", "free"], "default": "both" } },
+          { "name": "hasLumi", "in": "query", "schema": { "type": "string", "enum": ["0", "1"], "default": "0" } },
+          { "name": "public", "in": "query", "schema": { "type": "string", "enum": ["0", "1"], "default": "1" } },
+          { "name": "board", "in": "query", "schema": { "type": "string", "enum": ["piano", "anime", "pop", "salsa", "classic", "b"], "default": "piano" } },
+          { "name": "mode", "in": "query", "schema": { "type": "string", "enum": ["coop_split", "duel", "free_jam"], "default": "coop_split" } },
+          { "name": "title", "in": "query", "schema": { "type": "string" } },
+          { "name": "songId", "in": "query", "schema": { "type": "string" } },
+          { "name": "songTitle", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "101": { "description": "Switching Protocols (WebSocket established)" },
+          "426": { "description": "Upgrade Required" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "AccountId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" }
+      },
+      "SongId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string" }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Validation or policy error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": { "type": "string", "example": "not_found" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "NoteEvent": {
+        "type": "object",
+        "required": ["t", "dur", "midi", "hand"],
+        "properties": {
+          "t": { "type": "number", "minimum": 0 },
+          "dur": { "type": "number", "minimum": 0.05 },
+          "midi": { "type": "integer", "minimum": 48, "maximum": 95 },
+          "hand": { "type": "string", "enum": ["L", "R"] },
+          "vel": { "type": "integer", "minimum": 1, "maximum": 127, "default": 90 },
+          "bar": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "CatchyHook": {
+        "type": "object",
+        "required": ["startSec", "endSec", "fingerSteps", "bassWalk"],
+        "properties": {
+          "label": { "type": "string" },
+          "startSec": { "type": "number", "minimum": 0 },
+          "endSec": { "type": "number", "minimum": 0.5 },
+          "fingerSteps": { "type": "array", "items": { "type": "string" } },
+          "noteSteps": { "type": "array", "items": { "type": "string" } },
+          "secondFingerSteps": { "type": "array", "items": { "type": "string" } },
+          "secondNoteSteps": { "type": "array", "items": { "type": "string" } },
+          "bassWalk": { "type": "array", "items": { "type": "string" } },
+          "anchorKeysLabel": { "type": "string" },
+          "repeats": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "PianoChart": {
+        "type": "object",
+        "required": ["bpm", "duration", "key", "catchyHook", "tiers"],
+        "properties": {
+          "songId": { "type": "string" },
+          "bpm": { "type": "number", "minimum": 55, "maximum": 190 },
+          "duration": { "type": "number", "minimum": 4 },
+          "key": { "type": "string", "example": "G major" },
+          "scalePcs": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 11 } },
+          "radar": {
+            "type": "object",
+            "properties": {
+              "melody": { "type": "number" },
+              "chords": { "type": "number" },
+              "twoHand": { "type": "number" },
+              "speed": { "type": "number" },
+              "expression": { "type": "number" }
+            }
+          },
+          "catchyHook": { "$ref": "#/components/schemas/CatchyHook" },
+          "tiers": {
+            "type": "object",
+            "required": ["1", "2", "3", "4", "5"],
+            "properties": {
+              "1": { "type": "array", "items": { "$ref": "#/components/schemas/NoteEvent" } },
+              "2": { "type": "array", "items": { "$ref": "#/components/schemas/NoteEvent" } },
+              "3": { "type": "array", "items": { "$ref": "#/components/schemas/NoteEvent" } },
+              "4": { "type": "array", "items": { "$ref": "#/components/schemas/NoteEvent" } },
+              "5": { "type": "array", "items": { "$ref": "#/components/schemas/NoteEvent" } }
+            }
+          }
+        }
+      },
+      "LyricLine": {
+        "type": "object",
+        "required": ["t", "end", "text"],
+        "properties": {
+          "t": { "type": "number" },
+          "end": { "type": "number" },
+          "text": { "type": "string" },
+          "rom": { "type": "string" },
+          "en": { "type": "string" },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "w": { "type": "string" },
+                "s": { "type": "number" },
+                "e": { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+      "FreePrebakedRequest": {
+        "type": "object",
+        "required": ["title", "rightsOrigin", "rightsSigner", "rightsAttested", "audioBase64", "chart"],
+        "properties": {
+          "title": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "anonymous": { "type": "boolean", "default": false },
+          "accountId": { "type": "string" },
+          "artistHandle": { "type": "string" },
+          "artistName": { "type": "string" },
+          "board": { "type": "string", "enum": ["piano", "anime", "pop", "salsa", "classic", "b"], "default": "b" },
+          "releaseKind": { "type": "string", "enum": ["song", "solo", "cover_arrangement"], "default": "song", "description": "Release category sent to followers (defaults to cover_arrangement for public_domain_remix or solo for instrumentals)" },
+          "tripcodePass": { "type": "string", "maxLength": 64 },
+          "rightsOrigin": { "type": "string", "enum": ["original", "public_domain_remix"] },
+          "rightsSigner": { "type": "string", "minLength": 3, "maxLength": 80 },
+          "rightsAttested": { "type": "boolean", "const": true },
+          "rightsSha256": { "type": "string", "maxLength": 64 },
+          "bpm": { "type": "number", "minimum": 55, "maximum": 190 },
+          "seconds": { "type": "number", "minimum": 8, "maximum": 480 },
+          "contentRating": { "type": "string", "enum": ["clean", "explicit"], "default": "clean" },
+          "coverUrl": { "type": "string", "maxLength": 260 },
+          "tipUrl": { "type": "string", "maxLength": 220 },
+          "tipLabel": { "type": "string", "maxLength": 48 },
+          "tipHandle": { "type": "string", "maxLength": 100 },
+          "tipQrData": { "type": "string", "pattern": "^$|^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{32,130000}$" },
+          "audioBase64": { "type": "string", "description": "Base64-encoded MP3, WAV, or OGG (<= 5 MB raw)" },
+          "videoBase64": { "type": "string", "description": "Optional Base64-encoded MP4 or OGV (<= 24 MB raw)" },
+          "lyrics": { "type": "array", "maxItems": 300, "items": { "$ref": "#/components/schemas/LyricLine" } },
+          "chart": { "$ref": "#/components/schemas/PianoChart" }
+        }
+      },
+      "CommunitySong": {
+        "type": "object",
+        "properties": {
+          "songId": { "type": "string" },
+          "shareCode": { "type": "string" },
+          "artistHandle": { "type": "string" },
+          "artistName": { "type": "string" },
+          "title": { "type": "string" },
+          "releaseKind": { "type": "string", "enum": ["song", "solo", "cover_arrangement"] },
+          "board": { "type": "string" },
+          "tripcode": { "type": "string" },
+          "bumpedAt": { "type": "integer" },
+          "bumpCount": { "type": "integer" },
+          "replyCount": { "type": "integer" },
+          "reportCount": { "type": "integer" },
+          "catalogPosition": { "type": "integer" },
+          "bpm": { "type": "number" },
+          "seconds": { "type": "number" },
+          "audioUrl": { "type": "string" },
+          "videoUrl": { "type": "string" },
+          "coverUrl": { "type": "string" },
+          "vaultPackUrl": { "type": "string" },
+          "tipUrl": { "type": "string" },
+          "tipLabel": { "type": "string" },
+          "tipHandle": { "type": "string" },
+          "tipQrData": { "type": "string" },
+          "artistTipHandle": { "type": "string" },
+          "artistTipQrData": { "type": "string" },
+          "creatorTier": { "type": "string" },
+          "playCount": { "type": "integer" },
+          "motionCount": { "type": "integer" },
+          "chart": { "$ref": "#/components/schemas/PianoChart" },
+          "lyrics": { "type": "array", "items": { "$ref": "#/components/schemas/LyricLine" } }
+        }
+      },
+      "ReleaseNotification": {
+        "type": "object",
+        "properties": {
+          "notifId": { "type": "string" },
+          "source": { "type": "string", "enum": ["api", "github"] },
+          "artistAccountId": { "type": "string" },
+          "artistHandle": { "type": "string" },
+          "artistName": { "type": "string" },
+          "releaseKind": {
+            "type": "string",
+            "enum": ["song", "solo", "cover_arrangement", "album", "playlist", "lesson", "github_release"]
+          },
+          "targetId": { "type": "string" },
+          "shareCode": { "type": "string" },
+          "title": { "type": "string" },
+          "bpm": { "type": "number" },
+          "songKey": { "type": "string" },
+          "coverUrl": { "type": "string" },
+          "readAt": { "type": "integer" },
+          "createdAt": { "type": "integer" },
+          "song": { "$ref": "#/components/schemas/CommunitySong" },
+          "collection": { "$ref": "#/components/schemas/SongCollection" }
+        }
+      },
+      "BoardReply": {
+        "type": "object",
+        "properties": {
+          "replyId": { "type": "string" },
+          "songId": { "type": "string" },
+          "authorName": { "type": "string" },
+          "tripcode": { "type": "string" },
+          "body": { "type": "string" },
+          "createdAt": { "type": "integer" }
+        }
+      },
+      "AccountProfile": {
+        "type": "object",
+        "properties": {
+          "account_id": { "type": "string" },
+          "handle": { "type": "string" },
+          "display_name": { "type": "string" },
+          "bio": { "type": "string" },
+          "tipUrl": { "type": "string" },
+          "tipLabel": { "type": "string" },
+          "tipHandle": { "type": "string" },
+          "tipQrData": { "type": "string" }
+        }
+      },
+      "AccountResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "accountId": { "type": "string" },
+          "handle": { "type": "string" },
+          "displayName": { "type": "string" },
+          "ageTier": { "type": "string" },
+          "authToken": { "type": "string" },
+          "tipUrl": { "type": "string" },
+          "tipLabel": { "type": "string" },
+          "tipHandle": { "type": "string" },
+          "tipQrData": { "type": "string" }
+        }
+      },
+      "ArtistProfile": {
+        "type": "object",
+        "properties": {
+          "accountId": { "type": "string" },
+          "handle": { "type": "string" },
+          "displayName": { "type": "string" },
+          "bio": { "type": "string" },
+          "tipUrl": { "type": "string" },
+          "tipLabel": { "type": "string" },
+          "tipHandle": { "type": "string" },
+          "tipQrData": { "type": "string" },
+          "songCount": { "type": "integer" },
+          "collectionCount": { "type": "integer" },
+          "followersCount": { "type": "integer" }
+        }
+      },
+      "SongCollection": {
+        "type": "object",
+        "properties": {
+          "collectionId": { "type": "string" },
+          "shareCode": { "type": "string" },
+          "kind": { "type": "string", "enum": ["playlist", "album"] },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "ownerHandle": { "type": "string" },
+          "ownerName": { "type": "string" },
+          "tipUrl": { "type": "string" },
+          "tipLabel": { "type": "string" },
+          "tipHandle": { "type": "string" },
+          "tipQrData": { "type": "string" },
+          "downloadCount": { "type": "integer" },
+          "songs": { "type": "array", "items": { "$ref": "#/components/schemas/CommunitySong" } }
+        }
+      },
+      "TeacherListingInput": {
+        "type": "object",
+        "required": ["handle", "studioName"],
+        "properties": {
+          "accountId": { "type": "string" },
+          "handle": { "type": "string", "minLength": 3, "maxLength": 20 },
+          "studioName": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "headline": { "type": "string", "maxLength": 140 },
+          "bio": { "type": "string", "maxLength": 500 },
+          "languages": { "type": "array", "items": { "type": "string" } },
+          "specialties": { "type": "array", "items": { "type": "string" } },
+          "levels": { "type": "array", "items": { "type": "string" } },
+          "timezone": { "type": "string", "default": "UTC" },
+          "rateText": { "type": "string", "maxLength": 64 },
+          "availabilityText": { "type": "string", "maxLength": 120 },
+          "bookingUrl": { "type": "string", "format": "uri", "maxLength": 240 },
+          "tipUrl": { "type": "string", "format": "uri", "maxLength": 220 },
+          "tipHandle": { "type": "string", "maxLength": 100 },
+          "tipQrData": { "type": "string", "pattern": "^$|^data:image\\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{32,130000}$" },
+          "coverUrl": { "type": "string", "maxLength": 260 }
+        }
+      },
+      "TeacherListing": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TeacherListingInput" },
+          {
+            "type": "object",
+            "properties": {
+              "teacherId": { "type": "string" },
+              "ownerAccountId": { "type": "string" },
+              "acceptDirectOnly": { "type": "boolean" },
+              "sampleSongCount": { "type": "integer" },
+              "status": { "type": "string" },
+              "createdAt": { "type": "integer" },
+              "updatedAt": { "type": "integer" }
+            }
+          }
+        ]
+      },
+      "TeacherLessonInput": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "accountId": { "type": "string" },
+          "title": { "type": "string", "minLength": 2, "maxLength": 72 },
+          "subtitle": { "type": "string", "maxLength": 140 },
+          "level": { "type": "string", "default": "Beginner" },
+          "language": { "type": "string", "default": "English" },
+          "bpm": { "type": "number", "default": 96 },
+          "songKey": { "type": "string", "default": "C major" },
+          "handMode": { "type": "string", "enum": ["both", "R", "L"], "default": "both" },
+          "patternHint": { "type": "string", "maxLength": 64 },
+          "songRefCode": { "type": "string", "maxLength": 24 },
+          "catalogId": { "type": "string", "maxLength": 96 },
+          "notes": { "type": "array", "items": { "$ref": "#/components/schemas/NoteEvent" } }
+        }
+      },
+      "TeacherLesson": {
+        "allOf": [
+          { "$ref": "#/components/schemas/TeacherLessonInput" },
+          {
+            "type": "object",
+            "properties": {
+              "lessonId": { "type": "string" },
+              "teacherId": { "type": "string" },
+              "createdAt": { "type": "integer" }
+            }
+          }
+        ]
+      },
+      "JamRoomSummary": {
+        "type": "object",
+        "properties": {
+          "roomCode": { "type": "string" },
+          "title": { "type": "string" },
+          "board": { "type": "string" },
+          "mode": { "type": "string", "enum": ["coop_split", "duel", "free_jam"] },
+          "songId": { "type": "string" },
+          "songTitle": { "type": "string" },
+          "hostName": { "type": "string" },
+          "peerCount": { "type": "integer" },
+          "lumiCount": { "type": "integer" },
+          "playing": { "type": "boolean" },
+          "createdAt": { "type": "integer" }
+        }
+      },
+      "JamWsMessage": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "room_state",
+              "note_on",
+              "note_off",
+              "sync_start",
+              "sync_stop",
+              "set_role",
+              "set_song",
+              "score_tick",
+              "cheer",
+              "rtc_signal",
+              "p2p_song_meta"
+            ]
+          },
+          "fromPeerId": { "type": "string" },
+          "toPeerId": { "type": "string" },
+          "midi": { "type": "integer", "minimum": 0, "maximum": 127 },
+          "velocity": { "type": "integer", "minimum": 0, "maximum": 127 },
+          "hand": { "type": "string", "enum": ["L", "R"] },
+          "role": { "type": "string", "enum": ["both", "R", "L", "free"] },
+          "songId": { "type": "string" },
+          "songTitle": { "type": "string" },
+          "startAtMs": { "type": "integer" },
+          "score": { "type": "integer" },
+          "streak": { "type": "integer" },
+          "accuracyPct": { "type": "number" },
+          "text": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "shiosaki-keys-open-engine",
+  "version": "1.1.0",
+  "description": "Open MIT browser piano & ROLI LUMI rhythm engine: 100% free 1-click AI song/lyrics compiler, GitHub album search, PayPal/Zelle QR tips, autopilot boards, live multiplayer jam & release alerts.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5177 --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --port 5177 --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0",
+    "vitest": "^3.1.1"
+  }
+}
