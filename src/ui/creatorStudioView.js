@@ -381,6 +381,7 @@ export function renderCreatorStudioView(
     onOpenTipModal,
     onSocialChanged,
     onReleasePublished,
+    onOpenDocs,
     onToast,
     initialCommunitySongs = null,
   } = {}
@@ -411,6 +412,7 @@ export function renderCreatorStudioView(
       onOpenTipModal,
       onSocialChanged,
       onReleasePublished,
+      onOpenDocs,
       onToast,
     });
 
@@ -1812,7 +1814,10 @@ export function renderCreatorStudioView(
       <div class="ai-prompt-box">
         <div class="ai-prompt-head">
           <strong>🤖 Give This Prompt to Any AI (Claude, Codex, Gemini, ChatGPT, Local Model)</strong>
-          <button class="btn-gold btn-sm" id="btn-copy-ai-prompt">📋 Copy $0 AI Operator Prompt</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-gold btn-sm" id="btn-copy-ai-prompt">📋 Copy $0 AI Operator Prompt</button>
+            <button class="btn-secondary btn-sm" id="btn-open-full-docs">📖 Open Full AI &amp; API Docs</button>
+          </div>
         </div>
         <pre class="ai-prompt-pre">${esc(AI_OPERATOR_PROMPT)}</pre>
       </div>
@@ -2943,6 +2948,9 @@ export function renderCreatorStudioView(
     containerEl.querySelector('#btn-copy-ai-prompt')?.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(AI_OPERATOR_PROMPT); } catch { /* ignore */ }
       toast('📋 Copied $0 AI Operator Prompt to clipboard!');
+    });
+    containerEl.querySelector('#btn-open-full-docs')?.addEventListener('click', () => {
+      onOpenDocs?.();
     });
     return;
   }

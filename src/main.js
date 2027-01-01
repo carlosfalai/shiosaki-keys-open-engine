@@ -32,6 +32,7 @@ import {
   prefillJamSong,
 } from './ui/jamRoomView.js';
 import { renderTeacherAirbnbView } from './ui/teacherAirbnbView.js';
+import { renderDocsView } from './ui/docsView.js';
 import { createJamClient, assignSplitHandRole } from './jam/jamClient.js';
 import { UI_ART, ALBUM_BANNER_ART, VENUE_BACKDROP_ART } from './ui/artManifest.js';
 import { adaptCommunitySongToShiosaki } from './creator/browserPrebaker.js';
@@ -442,6 +443,7 @@ function switchView(viewName) {
   if (viewName === 'jam') renderJamRooms();
   if (viewName === 'teachers') renderTeacherStudios();
   if (viewName === 'creator') renderCreatorStudio();
+  if (viewName === 'docs') renderDocs();
   if (viewName === 'studio') renderStudio();
 }
 
@@ -862,14 +864,14 @@ function renderHome() {
         <div class="hero-eyebrow">${lumi.connected ? '✓ DUAL 48-KEY LUMI READY · 100% FREE · MIT OPEN ENGINE' : '100% FREE IN-BROWSER · ZERO DOWNLOADS · MIT OPEN ENGINE'}</div>
         <h1>Follow the Glowing Keys.<br/>Master Every Song.</h1>
         <p>
-          Plug in your <strong>ROLI LUMI Keys</strong> (or use laptop keys) to play <strong>${catalog.totalSongs} free songs</strong>
-          including <strong>${chineseCount} Chinese songs</strong>, <strong>${petCount} Shiosaki Pet tracks</strong>, and
-          <strong>${operaCount} Symphonic Operas</strong>, connect your own GitHub song albums, jam live with friends, or learn with teachers.
+          Plug in your <strong>ROLI LUMI Keys</strong> (or use laptop keys) to play <strong>${catalog.totalSongs} free songs</strong>,
+          <strong>engineer your own songs and synced lyrics with AI for $0</strong>, upload tracks or GitHub albums in one click,
+          jam live with friends, or learn with teachers.
         </p>
         <div class="hero-cta-row">
           <button class="btn-gold btn-lg" id="home-play-catchy">⭐ Play Catchy Part</button>
-          <button class="btn-secondary btn-lg" id="home-play-featured">▶ Play Full Song</button>
-          <button class="btn-secondary btn-lg" id="home-search-github">🐙 Connect GitHub &amp; Share Songs</button>
+          <button class="btn-secondary btn-lg" id="home-upload-song">✨ Upload Your Song Free</button>
+          <button class="btn-secondary btn-lg" id="home-open-docs">📖 AI &amp; Creator Docs</button>
         </div>
 
         <div class="home-code-bar">
@@ -938,10 +940,10 @@ function renderHome() {
         </div>
       </button>
       <button class="quick-album-card poster-card poster-vault" id="home-card-song-vault">
-        <img class="poster-thumb" src="${esc(UI_ART.vaultTapeSwap)}" alt="Connect GitHub & Share Songs" loading="lazy" />
+        <img class="poster-thumb" src="${esc(UI_ART.vaultTapeSwap)}" alt="Upload Songs & AI Docs" loading="lazy" />
         <div class="poster-body">
-          <h3>🐙 Connect GitHub &amp; Share Songs</h3>
-          <p>Link your GitHub repo, save albums offline &amp; open MIT engine</p>
+          <h3>✨ Upload Songs &amp; $0 AI Docs</h3>
+          <p>Engineer songs with AI, upload tracks &amp; lyrics free, or link your GitHub album</p>
         </div>
       </button>
     </div>
@@ -950,15 +952,15 @@ function renderHome() {
   el.querySelector('#home-play-catchy')?.addEventListener('click', () => {
     if (featured) startSong(featured.id, { catchyOnly: true });
   });
-  el.querySelector('#home-play-featured')?.addEventListener('click', () => {
-    if (featured) startSong(featured.id, { catchyOnly: false });
-  });
-  el.querySelector('#home-search-github')?.addEventListener('click', () => {
-    setCreatorStudioSubTab('github');
+  el.querySelector('#home-upload-song')?.addEventListener('click', () => {
+    setCreatorStudioSubTab('studio');
     switchView('creator');
   });
+  el.querySelector('#home-open-docs')?.addEventListener('click', () => {
+    switchView('docs');
+  });
   el.querySelector('#home-card-song-vault')?.addEventListener('click', () => {
-    setCreatorStudioSubTab('github');
+    setCreatorStudioSubTab('studio');
     switchView('creator');
   });
   el.querySelector('#btn-home-load-code')?.addEventListener('click', () => {
@@ -1924,6 +1926,27 @@ function renderCreatorStudio() {
     onReleasePublished: () => {
       refreshReleaseNotifications({ showToastOnNew: false }).catch(() => {});
     },
+    onOpenDocs: () => switchView('docs'),
+    onToast: (msg) => showToast(msg),
+  });
+}
+
+function renderDocs() {
+  renderDocsView(document.getElementById('view-docs'), {
+    onOpenUpload: () => {
+      setCreatorStudioSubTab('studio');
+      switchView('creator');
+    },
+    onOpenGithub: () => {
+      setCreatorStudioSubTab('github');
+      switchView('creator');
+    },
+    onOpenBoards: () => {
+      setCreatorStudioSubTab('boards');
+      switchView('creator');
+    },
+    onOpenTeachers: () => switchView('teachers'),
+    onOpenJam: () => switchView('jam'),
     onToast: (msg) => showToast(msg),
   });
 }
@@ -2825,16 +2848,30 @@ async function boot() {
     })
     .catch(() => {});
 
-  // Handle URL deep links (?jam=, ?gh=, ?code=, ?order_id=, ?session_id=)
+  // Handle URL deep links (?view=, ?jam=, ?gh=, ?code=, ?order_id=, ?session_id=)
   if (typeof window !== 'undefined' && window.location.search) {
     const params = new URLSearchParams(window.location.search);
+    const viewParam = String(params.get('view') || '').trim().toLowerCase();
     const orderId = params.get('order_id');
     const sessionId = params.get('session_id');
     const shareCodeParam = params.get('code');
     const jamRoomParam = params.get('jam');
     const ghParam = params.get('gh');
     const albumSlugParam = params.get('album') || '';
-    if (jamRoomParam) {
+    if (viewParam === 'docs') {
+      switchView('docs');
+    } else if (viewParam === 'upload') {
+      setCreatorStudioSubTab('studio');
+      switchView('creator');
+    } else if (viewParam === 'github') {
+      setCreatorStudioSubTab('github');
+      switchView('creator');
+    } else if (viewParam === 'boards') {
+      setCreatorStudioSubTab('boards');
+      switchView('creator');
+    } else if (['believe', 'wheel', 'jam', 'teachers', 'creator', 'studio'].includes(viewParam)) {
+      switchView(viewParam);
+    } else if (jamRoomParam) {
       switchView('jam');
       joinOrCreateJamRoom({ room: jamRoomParam, name: 'Bandmate', isPublic: true });
       try { window.history.replaceState({}, '', window.location.pathname); } catch { /* ignore */ }
@@ -2909,6 +2946,7 @@ async function boot() {
     startSong,
     playDynamicSong: (songObj, opts = {}) => startSong(songObj, opts),
     renderCreatorStudio,
+    renderDocs,
     loadShareCode,
     refreshOfflineVault,
     setCreatorSubTab: (tab) => {

@@ -1,0 +1,24 @@
+# Shiosaki Keys
+
+> 100% free, MIT-licensed in-browser piano & ROLI LUMI Keys open music platform. $0 upload fees, 0% platform cut, zero downloads. Humans and AI agents can compile audio + synced lyrics into 5-tier LUMI piano charts (MIDI 48..95), publish songs via REST API or public GitHub repos, list Teacher Studios, and launch live multiplayer Jam Rooms.
+
+## Primary AI & Developer Specs
+- [Complete AI Execution Manual (Single File)](https://keys.shiosaki.tv/llms-full.txt): Full self-contained instructions, 5-tier MIDI 48..95 chart schema, synced lyrics format, Python/curl upload scripts, GitHub shiosaki-album.json spec, and playable deep links.
+- [Agent Skill File (SKILL.md)](https://keys.shiosaki.tv/SKILL.md): Drop-in Agent Skill instructions for Claude Code, Codex, Cursor, and Antigravity.
+- [OpenAPI 3.1.0 Specification](https://keys.shiosaki.tv/openapi.json): Machine-readable REST API schema for https://hub.instanthpi.ai/dawg-api.
+- [Static Human + AI Documentation Page](https://keys.shiosaki.tv/docs/): Full zero-JS HTML documentation page.
+- [AI Operator Manual (Markdown)](https://keys.shiosaki.tv/docs/AI_OPERATOR_MANUAL.md): Detailed CLI & hosting walkthrough.
+- [Full API Reference (Markdown)](https://keys.shiosaki.tv/docs/API_REFERENCE.md): Endpoint-by-endpoint contract reference.
+
+## Live Endpoints & Repositories
+- Playable Web App: https://keys.shiosaki.tv
+- 1-Click Browser Uploader: https://keys.shiosaki.tv/?view=upload
+- REST API Base: https://hub.instanthpi.ai/dawg-api
+- Live Multiplayer Jam WebSocket: wss://hub.instanthpi.ai/dawg-api/jam/ws
+- Open Engine Repository (MIT): https://github.com/carlosfalai/shiosaki-keys-open-engine
+- Free Public Song Vault (172 built-in songs): https://github.com/carlosfalai/shiosaki-song-vault
+
+## Quick Publish & Play Rules
+- Publish a free pre-baked song: POST https://hub.instanthpi.ai/dawg-api/artist/songs/free-prebaked -> returns shareCode (DAWG-S-XXXX) playable at https://keys.shiosaki.tv/?code=DAWG-S-XXXX
+- Connect a public GitHub album repo (shiosaki-album.json): POST https://hub.instanthpi.ai/dawg-api/github/repos/connect -> playable at https://keys.shiosaki.tv/?gh=owner/repo
+- Public uploads allow "rightsOrigin": "original" or "public_domain_remix" (pre-1931 classics) with "rightsAttested": true and "rightsSigner" (>= 3 chars). Keep modern copyrighted covers in Private On-Device Practice only.

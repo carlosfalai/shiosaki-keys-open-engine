@@ -1,0 +1,442 @@
+# Shiosaki Keys: Complete AI Operator & Publishing Manual (Zero-JS Single-File Spec)
+
+Playable Game: https://keys.shiosaki.tv
+Static Docs HTML: https://keys.shiosaki.tv/docs/
+OpenAPI 3.1.0: https://keys.shiosaki.tv/openapi.json
+Agent Skill: https://keys.shiosaki.tv/SKILL.md
+REST API Base: https://hub.instanthpi.ai/dawg-api
+Multiplayer Jam WebSocket: wss://hub.instanthpi.ai/dawg-api/jam/ws
+MIT Engine Repo: https://github.com/carlosfalai/shiosaki-keys-open-engine
+Public Song Vault Repo: https://github.com/carlosfalai/shiosaki-song-vault
+
+## Copy-Paste AI Operator System Prompt
+
+```text
+You are operating the Shiosaki Keys Open Engine (MIT License, 100% Free Creator Platform).
+Your job is to engineer songs, 5-tier ROLI LUMI piano charts, synced lyrics, GitHub song albums, playlists, Teacher Studios, or live multiplayer Jam Rooms and publish them so anyone can play them at https://keys.shiosaki.tv at $0.00 cost.
+
+LIVE CANONICAL ENDPOINTS:
+- Playable Web Game: https://keys.shiosaki.tv
+- Static Docs (Zero-JS HTML): https://keys.shiosaki.tv/docs/
+- Full Plain-Text AI Manual: https://keys.shiosaki.tv/llms-full.txt
+- Agent Skill Spec: https://keys.shiosaki.tv/SKILL.md
+- OpenAPI 3.1.0 Spec: https://keys.shiosaki.tv/openapi.json
+- REST API Base: https://hub.instanthpi.ai/dawg-api
+- Live Multiplayer Jam WebSocket: wss://hub.instanthpi.ai/dawg-api/jam/ws
+- Open Engine Repo (MIT): https://github.com/carlosfalai/shiosaki-keys-open-engine
+- Public Free Song Vault Repo: https://github.com/carlosfalai/shiosaki-song-vault
+
+HARD RULES:
+1. Cost is always $0.00. Shiosaki Keys charges $0 upload fees and takes 0% cut. Never pay for external APIs or platform fees.
+2. Public rights rule: Public drops and public GitHub albums must be 100% original music ("rightsOrigin": "original") or arrangements of pre-1931 public-domain works ("rightsOrigin": "public_domain_remix", such as Canon in D, Fur Elise, Moonlight Sonata, Ode to Joy, Clair de Lune, Gymnopedie No. 1, Swan Lake, Greensleeves, Amazing Grace). Modern copyrighted covers are blocked on public APIs (HTTP 400 modern_cover_not_allowed_publicly) and must stay strictly in Private On-Device Practice inside the browser.
+3. Public drops require "rightsAttested": true and "rightsSigner" with the creator's legal name (minimum 3 characters).
+4. Piano range rule: Every note in every chart tier must stay inside MIDI 48..95 (48-key ROLI LUMI window: Left Hand 48..59, Right Hand 60..79, Tier 5 octave doubling up to 95).
+5. Chart structure rule: Include all 5 tiers ("1", "2", "3", "4", "5"), each containing at least 4 notes { "t", "dur", "midi", "hand": "L"|"R", "vel", "bar" }, plus a valid "catchyHook" object with startSec < endSec, fingerSteps (>= 4 items), noteSteps (>= 4 items), and bassWalk (>= 2 chords).
+6. Audio & video limits for REST API: audioBase64 (.mp3, .wav, or .ogg) max 5 MB (5,242,880 bytes); optional videoBase64 (.mp4 or .ogv) max 24 MB; serialized chart JSON max 650,000 characters.
+7. Optional direct creator tips (0% platform cut): attach tipUrl (allowlisted HTTPS domain such as paypal.me, ko-fi.com, buymeacoffee.com, patreon.com, cash.app, venmo.com, buy.stripe.com, *.gumroad.com, *.bandcamp.com), tipHandle (up to 100 chars, e.g. "Zelle: artist@example.com"), and/or tipQrData (compact base64 PNG/JPEG/WebP data URL under 130 KB).
+8. Security rule: Never commit tokens, passwords, private emails, or local personal paths to any public repository.
+
+TWO $0 PUBLISHING PATHS:
+- Path A (Instant Live API Drop -> immediate DAWG-S-XXXX playable link):
+  Compile audio + lyrics into a 5-tier chart (using python tools/compile_song_pack.py or generating the chart JSON directly), then call POST https://hub.instanthpi.ai/dawg-api/artist/songs/free-prebaked. Verify GET https://hub.instanthpi.ai/dawg-api/codes/<shareCode> returns 200 OK and hand the user https://keys.shiosaki.tv/?code=<shareCode>.
+- Path B (Permanent Self-Hosted GitHub Song Album -> immediate ?gh=owner/repo playable link):
+  Push audio, chart JSON, lyrics JSON, and shiosaki-album.json (format: "shiosaki-keys-album-v1") to any public GitHub repo, tag topic "shiosaki-keys-songs", and register it via POST https://hub.instanthpi.ai/dawg-api/github/repos/connect. Hand the user https://keys.shiosaki.tv/?gh=<owner>/<repo>.
+```
+
+---
+
+## Step 1: How Anyone or Any AI Publishes Playable Games in Shiosaki Keys
+
+Shiosaki Keys runs in any modern desktop or mobile browser with zero downloads, $0 upload fees, and a 0% platform cut. Humans can drop an audio file and lyrics directly in the browser, or hand a single URL to any AI agent to compile charts, publish via REST or GitHub, and return an instant playable game link.
+
+- Browser 1-Click Path (Zero Terminal): Open https://keys.shiosaki.tv/?view=upload, drop an .mp3/.wav/.ogg file plus optional lyrics, click Pre-Bake, sign your rights release, and publish free.
+- AI Agent API Path (Instant Share Code): Give your AI https://keys.shiosaki.tv/llms-full.txt. It compiles a 5-tier LUMI chart, POSTs to /artist/songs/free-prebaked, and gives you https://keys.shiosaki.tv/?code=DAWG-S-XXXX.
+- Permanent GitHub Album Path (Zero Central Lock-In): Push shiosaki-album.json to any public GitHub repo, tag topic shiosaki-keys-songs, call POST /github/repos/connect, and share https://keys.shiosaki.tv/?gh=owner/repo.
+- Rights Rule: Public songs must be 100% original ("original") or arrangements of pre-1931 public-domain classics ("public_domain_remix"). Keep modern copyrighted songs strictly in Private On-Device Practice inside the browser.
+
+### Playable Deep Links & Discovery URLs
+
+| URL Pattern | Opens | What Happens |
+| --- | --- | --- |
+| https://keys.shiosaki.tv/?code=DAWG-S-XXXX | Single Published Song | Loads the song, 5-tier LUMI chart, and synced lyrics straight into the playable stage. |
+| https://keys.shiosaki.tv/?code=DAWG-P-XXXX | Shared Playlist | Opens the playlist directly on the Song Wheel ready for sequential play or 1-click offline save. |
+| https://keys.shiosaki.tv/?code=DAWG-A-XXXX | Shared Artist Album | Opens the full multi-track album on the Song Wheel with direct creator QR tip card. |
+| https://keys.shiosaki.tv/?code=@artist_handle | Creator Profile & Catalog | Opens the creator profile with follow alerts, full song catalog, and 0%-cut payment QR. |
+| https://keys.shiosaki.tv/?gh=owner/repo | Public GitHub Album Repo | Reads shiosaki-album.json or albums/index.json straight from GitHub and loads all tracks onto the Song Wheel. |
+| https://keys.shiosaki.tv/?jam=PIER42 | Live Multiplayer Jam Room | Connects straight into room PIER42 for split-hand co-op, duel, or free jam over WebSocket and WebRTC. |
+| https://keys.shiosaki.tv/?view=upload | 1-Click Browser Song Uploader | Opens the zero-code in-browser audio pre-baker and free song publisher. |
+| https://keys.shiosaki.tv/docs/ | Static Zero-JS Documentation | Full semantic HTML docs page readable by humans and non-JS AI web fetchers (plus /llms-full.txt and /SKILL.md). |
+
+---
+
+## Step 2: Compile Audio & Synced Lyrics Into a 5-Tier LUMI Piano Chart ($0)
+
+Every playable track in Shiosaki Keys pairs an audio file (.mp3, .wav, or .ogg under 5 MB for the REST API; optional .mp4/.ogv stage video under 24 MB) with a 5-tier piano chart locked to the 48-key ROLI LUMI window (MIDI 48 C3 through MIDI 95 B6) and optional word-synced lyrics.
+
+- Tier 1 ("1"): Right-hand Song Chords arpeggio (MIDI 60..79, beats 1 and 3 in verses, 4 steady beats in the catchy chorus hook).
+- Tier 2 ("2"): Two-hand song piano (Left Hand 1-finger chord root in MIDI 48..59 plus Right Hand chord pattern in MIDI 60..79).
+- Tier 3 ("3"): Melodic Right Hand phrasing with 8th-note chorus hook plus Left Hand chord root.
+- Tier 4 ("4"): Left Hand root and fifth accompaniment plus Right Hand melody with downbeat dyad harmony.
+- Tier 5 ("5"): Concert piano with active Left Hand root/fifth/third motion and Right Hand octave doubling up to MIDI 95.
+- Catchy Hook ("catchyHook"): Required chorus loop window (startSec < endSec, fingerSteps >= 4 items, noteSteps >= 4 items, bassWalk >= 2 chord labels) so players can hit "Play Catchy Part" immediately.
+- Lyrics Input Formats: Plain lines, standard [mm:ss.xx] .lrc timestamps, two-column "Native | English", or three-column "Native | Romanization | English".
+
+### Zero-Dependency Python 3 Compiler CLI (tools/compile_song_pack.py)
+
+```bash
+git clone https://github.com/carlosfalai/shiosaki-keys-open-engine.git
+cd shiosaki-keys-open-engine
+
+python tools/compile_song_pack.py \
+  --audio ./my-song.mp3 \
+  --title "Harbor Sunrise" \
+  --artist "Studio Name" \
+  --bpm 104 \
+  --key "G major" \
+  --lyrics ./my-song.lrc \
+  --out ./harbor-sunrise.shiosakipack.json
+```
+
+### Exact 5-Tier Chart + Catchy Hook + Synced Lyrics JSON Shape
+
+```json
+{
+  "chart": {
+    "songId": "custom-harbor-sunrise",
+    "bpm": 104,
+    "duration": 96,
+    "key": "G major",
+    "scalePcs": [0, 2, 4, 6, 7, 9, 11],
+    "radar": { "melody": 84, "chords": 88, "twoHand": 80, "speed": 72, "expression": 84 },
+    "catchyHook": {
+      "label": "Chorus 1 · Harbor Sunrise",
+      "startSec": 24.0,
+      "endSec": 42.5,
+      "fingerSteps": ["1", "3", "5", "3"],
+      "noteSteps": ["G4", "B4", "D5", "B4"],
+      "bassWalk": ["G", "D", "Em", "C"],
+      "repeats": 2
+    },
+    "tiers": {
+      "1": [
+        { "t": 0.0, "dur": 0.55, "midi": 67, "hand": "R", "vel": 94, "bar": 0 },
+        { "t": 0.577, "dur": 0.55, "midi": 71, "hand": "R", "vel": 90, "bar": 0 },
+        { "t": 1.154, "dur": 0.55, "midi": 74, "hand": "R", "vel": 92, "bar": 0 },
+        { "t": 1.731, "dur": 0.55, "midi": 71, "hand": "R", "vel": 88, "bar": 0 }
+      ],
+      "2": [
+        { "t": 0.0, "dur": 1.8, "midi": 55, "hand": "L", "vel": 82, "bar": 0 },
+        { "t": 0.0, "dur": 0.55, "midi": 67, "hand": "R", "vel": 94, "bar": 0 },
+        { "t": 0.577, "dur": 0.55, "midi": 71, "hand": "R", "vel": 90, "bar": 0 },
+        { "t": 1.154, "dur": 0.55, "midi": 74, "hand": "R", "vel": 92, "bar": 0 }
+      ],
+      "3": [
+        { "t": 0.0, "dur": 1.8, "midi": 55, "hand": "L", "vel": 82, "bar": 0 },
+        { "t": 0.0, "dur": 0.45, "midi": 67, "hand": "R", "vel": 96, "bar": 0 },
+        { "t": 0.577, "dur": 0.45, "midi": 71, "hand": "R", "vel": 92, "bar": 0 },
+        { "t": 1.154, "dur": 0.45, "midi": 74, "hand": "R", "vel": 94, "bar": 0 }
+      ],
+      "4": [
+        { "t": 0.0, "dur": 1.8, "midi": 55, "hand": "L", "vel": 82, "bar": 0 },
+        { "t": 0.0, "dur": 0.45, "midi": 67, "hand": "R", "vel": 96, "bar": 0 },
+        { "t": 0.577, "dur": 0.45, "midi": 71, "hand": "R", "vel": 92, "bar": 0 },
+        { "t": 1.154, "dur": 0.45, "midi": 74, "hand": "R", "vel": 94, "bar": 0 }
+      ],
+      "5": [
+        { "t": 0.0, "dur": 1.8, "midi": 55, "hand": "L", "vel": 84, "bar": 0 },
+        { "t": 0.0, "dur": 0.45, "midi": 67, "hand": "R", "vel": 98, "bar": 0 },
+        { "t": 0.0, "dur": 0.45, "midi": 79, "hand": "R", "vel": 82, "bar": 0 },
+        { "t": 1.154, "dur": 0.45, "midi": 74, "hand": "R", "vel": 94, "bar": 0 }
+      ]
+    }
+  },
+  "lyrics": [
+    {
+      "t": 4.2,
+      "end": 8.0,
+      "text": "Golden tide along the pier",
+      "rom": "",
+      "en": "",
+      "words": [
+        { "w": "Golden", "s": 4.2, "e": 5.0 },
+        { "w": "tide", "s": 5.0, "e": 5.8 },
+        { "w": "along", "s": 5.8, "e": 6.6 },
+        { "w": "the", "s": 6.6, "e": 7.2 },
+        { "w": "pier", "s": 7.2, "e": 8.0 }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## Step 3: Post Your Song to Shiosaki Keys ($0) and Get an Instant Share Code
+
+Send your compiled 5-tier chart, synced lyrics, and base64 audio to POST https://hub.instanthpi.ai/dawg-api/artist/songs/free-prebaked. The server returns a live share code (DAWG-S-XXXX) playable in one click at https://keys.shiosaki.tv/?code=DAWG-S-XXXX and notifies up to 500 followers on non-anonymous drops.
+
+- Allowed boards: "piano", "anime", "pop", "salsa", "classic", and "b". Each board holds up to 100 live tracks; playing, boosting, or replying bumps a track alive (50-bump limit, 3-report auto-hide).
+- Allowed releaseKind values: "song", "solo", or "cover_arrangement" (for pre-1931 public-domain arrangements).
+- Anonymous + Tripcode posting: Set "anonymous": true to publish with zero account; pass optional "tripcodePass" to mint a deterministic 8-character SHA-256 badge like !Ab3xK9pQ without storing the password.
+- Verification step for AI agents: After POST returns shareCode (e.g. DAWG-S-7K2M), verify GET https://hub.instanthpi.ai/dawg-api/codes/DAWG-S-7K2M returns HTTP 200 OK before handing https://keys.shiosaki.tv/?code=DAWG-S-7K2M to the player.
+
+### Option A: Publish With the Bundled Python CLI (Zero Dependencies)
+
+```bash
+python tools/publish_to_api.py \
+  --pack ./harbor-sunrise.shiosakipack.json \
+  --audio ./my-song.mp3 \
+  --board piano \
+  --rights-origin original \
+  --signer "Alex Rivera" \
+  --handle harbor_keys \
+  --tip-url "https://paypal.me/harborkeys"
+```
+
+### Option B: Direct Standalone Python 3 Publisher (No Repo Clone Required)
+
+```python
+import base64, hashlib, json, urllib.request
+from pathlib import Path
+
+audio_bytes = Path("my-song.mp3").read_bytes()
+assert len(audio_bytes) <= 5_242_880, "Keep REST audio under 5 MB"
+
+pack = json.loads(Path("harbor-sunrise.shiosakipack.json").read_text(encoding="utf-8"))
+payload = {
+    "title": pack["title"],
+    "anonymous": False,
+    "artistHandle": "harbor_keys",
+    "artistName": "Harbor Keys",
+    "board": "piano",
+    "releaseKind": "song",
+    "rightsOrigin": "original",
+    "rightsSigner": "Alex Rivera",
+    "rightsAttested": True,
+    "rightsSha256": hashlib.sha256(audio_bytes).hexdigest(),
+    "bpm": pack["bpm"],
+    "key": pack.get("key", "G major"),
+    "seconds": pack["duration"],
+    "audioFilename": "my-song.mp3",
+    "audioMime": "audio/mpeg",
+    "audioBase64": base64.b64encode(audio_bytes).decode("ascii"),
+    "tipUrl": "https://paypal.me/harborkeys",
+    "tipHandle": "Zelle: hello@harborkeys.example",
+    "lyrics": pack.get("lyrics", []),
+    "chart": pack["chart"],
+}
+
+req = urllib.request.Request(
+    "https://hub.instanthpi.ai/dawg-api/artist/songs/free-prebaked",
+    data=json.dumps(payload).encode("utf-8"),
+    headers={"Content-Type": "application/json"},
+    method="POST",
+)
+with urllib.request.urlopen(req, timeout=45) as resp:
+    out = json.loads(resp.read().decode("utf-8"))
+code = out["shareCode"]
+print("Playable now:", f"https://keys.shiosaki.tv/?code={code}")
+```
+
+### Verify Your Published Song Before Sharing
+
+```bash
+curl -s https://hub.instanthpi.ai/dawg-api/codes/DAWG-S-XXXX
+# Expect: {"ok":true,"kind":"song","song":{"shareCode":"DAWG-S-XXXX",...}}
+# Playable URL: https://keys.shiosaki.tv/?code=DAWG-S-XXXX
+```
+
+---
+
+## Step 4: Host Unlimited Songs on GitHub ($0 Forever) and Connect to Shiosaki Keys
+
+For full albums, larger audio catalogs, or permanent independence even if our servers ever go offline, host your songs on any public GitHub repository with a shiosaki-album.json file. Shiosaki Keys streams, searches, pins, and saves GitHub albums offline in one click.
+
+- Place shiosaki-album.json at your repo root (or expose multiple albums via albums/index.json pointing to albums/<slug>/shiosaki-album.json, matching carlosfalai/shiosaki-song-vault).
+- Tag your GitHub repository with topic "shiosaki-keys-songs" for automatic decentralized discovery.
+- Register your repo live via POST https://hub.instanthpi.ai/dawg-api/github/repos/connect so every player finds it immediately with zero GitHub API rate limits and receives follower release alerts.
+- Share https://keys.shiosaki.tv/?gh=owner/repo to launch your entire GitHub album straight onto the Song Wheel.
+
+### shiosaki-album.json Schema (format: shiosaki-keys-album-v1)
+
+```json
+{
+  "format": "shiosaki-keys-album-v1",
+  "id": "harbor-sessions",
+  "title": "Harbor Sunrise Sessions",
+  "artist": "Harbor Keys",
+  "description": "Original 48-key LUMI piano tracks hosted permanently on GitHub",
+  "coverUrl": "https://raw.githubusercontent.com/owner/my-lumi-songs/main/cover.jpg",
+  "repo": "owner/my-lumi-songs",
+  "tipUrl": "https://paypal.me/harborkeys",
+  "tipHandle": "Zelle: hello@harborkeys.example",
+  "tipQrData": "",
+  "tracks": [
+    {
+      "id": "harbor-sunrise",
+      "title": "Harbor Sunrise",
+      "titleNative": "",
+      "artist": "Harbor Keys",
+      "album": "Harbor Sunrise Sessions",
+      "bpm": 104,
+      "key": "G major",
+      "duration": 96,
+      "audioUrl": "https://raw.githubusercontent.com/owner/my-lumi-songs/main/audio/harbor-sunrise.mp3",
+      "chartUrl": "https://raw.githubusercontent.com/owner/my-lumi-songs/main/charts/harbor-sunrise.json",
+      "lyricsUrl": "https://raw.githubusercontent.com/owner/my-lumi-songs/main/lyrics/harbor-sunrise.json",
+      "coverUrl": "https://raw.githubusercontent.com/owner/my-lumi-songs/main/cover.jpg",
+      "starCost": 0,
+      "isOperaBoss": false
+    }
+  ]
+}
+```
+
+### Connect Your Public GitHub Repo Globally via REST API
+
+```bash
+gh repo edit owner/my-lumi-songs --add-topic shiosaki-keys-songs,shiosaki-keys-album
+
+curl -X POST https://hub.instanthpi.ai/dawg-api/github/repos/connect \
+  -H "Content-Type: application/json" \
+  -d '{
+    "repo": "owner/my-lumi-songs",
+    "branch": "main",
+    "handle": "harbor_keys",
+    "displayName": "Harbor Keys",
+    "tipUrl": "https://paypal.me/harborkeys",
+    "tipHandle": "Zelle: hello@harborkeys.example"
+  }'
+
+# Playable immediately at:
+# https://keys.shiosaki.tv/?gh=owner/my-lumi-songs
+```
+
+---
+
+## Step 5: Creator Profiles, Shareable Playlists & Albums, Direct QR Tips, and Release Alerts
+
+Every creator keeps 100% of direct fan support. Shiosaki Keys never touches or holds payments. When you register a handle, group songs into a playlist (DAWG-P-XXXX) or album (DAWG-A-XXXX), or publish new tracks, followers get instant bell alerts ready to play on LUMI.
+
+- Direct Tip Fields (0% Platform Cut): Attach tipUrl (HTTPS allowlist: paypal.me, paypal.com, ko-fi.com, buymeacoffee.com, patreon.com, cash.app, venmo.com, buy.stripe.com, *.gumroad.com, *.bandcamp.com), tipHandle (up to 100 chars such as "Zelle: name@example.com"), and optional tipQrData (base64 PNG/JPEG/WebP under 130 KB; SVG/HTML blocked).
+- Offline QR Rendering: If tipQrData is omitted, Shiosaki Keys automatically draws a crisp scannable QR code in the browser from tipUrl or tipHandle.
+- Universal Resolver: GET /codes/{code} resolves DAWG-S-* (song), DAWG-P-* (playlist), DAWG-A-* (album), and @handle (artist profile and catalog).
+- Follow & Release Bell: POST /social/follow follows any artist; GET /account/{id}/notifications returns unread new drops hydrated for 1-click LUMI playback.
+
+### Register Creator Profile & Mint a Shareable Album (DAWG-A-XXXX)
+
+```bash
+# 1. Register creator profile with 0%-cut direct payment QR info
+curl -X POST https://hub.instanthpi.ai/dawg-api/account/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "handle": "harbor_keys",
+    "displayName": "Harbor Keys",
+    "bio": "Original 48-key LUMI piano arrangements",
+    "tipUrl": "https://ko-fi.com/harborkeys",
+    "tipHandle": "Zelle: hello@harborkeys.example"
+  }'
+
+# 2. Mint a shareable album (returns shareCode: "DAWG-A-XXXX")
+curl -X POST https://hub.instanthpi.ai/dawg-api/collections \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kind": "album",
+    "title": "Harbor Night Etudes",
+    "description": "Four calm two-hand songs for LUMI practice",
+    "artistHandle": "harbor_keys",
+    "artistName": "Harbor Keys",
+    "tipUrl": "https://ko-fi.com/harborkeys",
+    "items": [
+      { "shareCode": "DAWG-S-XXXX", "title": "Harbor Sunrise" }
+    ]
+  }'
+```
+
+---
+
+## Step 6: List a Free Teacher Studio (0% Cut) or Join a Live Multiplayer LUMI Jam Room
+
+Piano teachers and schools can host interactive browser trial lessons with zero downloads and direct booking links (Calendly, Cal.com, Zoom, PayPal, Stripe). Players anywhere in the world can also snap into synchronized split-hand co-op, duel, or free jam rooms over WebSocket and WebRTC.
+
+- Teacher Booking Allowlist: All tipUrl payment hosts plus calendly.com, cal.com, tidycal.com, savvycal.com, zoom.us, meet.google.com, superprof.com, preply.com, italki.com, and linktr.ee.
+- Interactive Mini-Lessons: POST /teachers/{handle}/lessons accepts either inline playable MIDI notes (notes: [{ t, dur, midi, hand, vel }]) or a linked songRefCode (DAWG-S-XXXX) / catalogId.
+- Live Multiplayer Jam WebSocket: Connect to wss://hub.instanthpi.ai/dawg-api/jam/ws with query params room, peerId, name, role (both|R|L|free), hasLumi (0|1), public (0|1), board, mode (coop_split|duel|free_jam), and title.
+- Shareable Room Link: Open https://keys.shiosaki.tv/?jam=PIER42 on two devices to see each other play in real time and beam offline songs peer-to-peer.
+
+### Create a Teacher Studio & Host an Interactive Browser Lesson
+
+```bash
+# 1. List Teacher Studio (0% cut)
+curl -X POST https://hub.instanthpi.ai/dawg-api/teachers \
+  -H "Content-Type: application/json" \
+  -d '{
+    "handle": "claire_piano",
+    "studioName": "Claire Harbor Piano Studio",
+    "headline": "Play your first two-hand song in 30 minutes on LUMI or MIDI",
+    "languages": ["English", "French"],
+    "specialties": ["ROLI LUMI", "Pop Chords", "Two-Hand Coordination"],
+    "levels": ["Beginner", "Intermediate"],
+    "timezone": "America/Toronto",
+    "rateText": "$45 / 45 min",
+    "availabilityText": "Mon-Thu evenings",
+    "bookingUrl": "https://cal.com/claire-piano",
+    "tipUrl": "https://paypal.me/clairepiano"
+  }'
+
+# 2. Attach a zero-download playable browser lesson
+curl -X POST https://hub.instanthpi.ai/dawg-api/teachers/claire_piano/lessons \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "4-Chord Cinema Hook Warmup",
+    "level": "Beginner",
+    "language": "English",
+    "bpm": 92,
+    "songKey": "C major",
+    "handMode": "both",
+    "patternHint": "1 - 3 - 5 - 3",
+    "notes": [
+      { "t": 1.0, "dur": 1.2, "midi": 48, "hand": "L", "vel": 82 },
+      { "t": 1.0, "dur": 0.5, "midi": 60, "hand": "R", "vel": 94 },
+      { "t": 1.65, "dur": 0.5, "midi": 64, "hand": "R", "vel": 90 },
+      { "t": 2.3, "dur": 0.5, "midi": 67, "hand": "R", "vel": 92 }
+    ]
+  }'
+```
+
+### Live Multiplayer Jam Room WebSocket Protocol
+
+```text
+WebSocket URL:
+wss://hub.instanthpi.ai/dawg-api/jam/ws?room=PIER42&peerId=p1&name=Maya&role=R&hasLumi=1&public=1&board=piano&mode=coop_split&title=Harbor%20Duet
+
+JSON Message Types:
+- {"type":"note_on","midi":67,"vel":96,"hand":"R","t":1735689600}
+- {"type":"note_off","midi":67,"t":1735689601}
+- {"type":"set_role","role":"L"}              # both | R | L | free
+- {"type":"set_song","songId":"...","songTitle":"Harbor Sunrise"}
+- {"type":"sync_start","songId":"...","songTitle":"Harbor Sunrise","startAtMs":1735689610000,"bpm":104,"tier":2}
+- {"type":"score_tick","score":12400,"streak":28,"accuracyPct":96}
+- {"type":"cheer","text":"NICE DUET!"}
+```
+
+---
+
+## Step 7: Playing on ROLI LUMI Keys or Laptop + Forever $0/Month Self-Hosting
+
+Plug a 24-key or dual-snapped 48-key ROLI LUMI Keys (or any standard USB MIDI piano) into Chrome or Edge and tap "Connect LUMI Keys (USB)". No hardware on hand? Laptop keys A through L and Z through M play immediately. Because the engine is MIT-licensed, anyone can fork and self-host forever.
+
+- Stage Modes: Switch freely between Rhythm Drop + LUMI Color-Follow, Catchy Part Only (loops the hook back-to-back), Wait Drill (pauses cleanly until you press each glowing key), Right/Left/Both Hands, 50% to 100% Speed, and Locked T1 to T5 tiers.
+- MIT Commercial Rights Guarantee: Fork https://github.com/carlosfalai/shiosaki-keys-open-engine, customize your catalog, run your own lessons or music releases, and keep 100% of what you earn.
+- Independent $0/mo Hosting: Push your fork to GitHub Pages (built-in .github/workflows/pages.yml) or Cloudflare Pages (build command: npm run build, output: dist).
+
+### Fork, Test, Build & Self-Host Forever ($0/Month)
+
+```bash
+git clone https://github.com/carlosfalai/shiosaki-keys-open-engine.git
+cd shiosaki-keys-open-engine
+npm install
+npx vitest run
+npm run build
+# Deploy dist/ to GitHub Pages or Cloudflare Pages at $0/month
+```
