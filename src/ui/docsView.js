@@ -155,6 +155,23 @@ export function renderDocsView(
         </div>
       </section>
 
+      <section class="docs-video-banner" aria-label="How Shiosaki Keys Works Walkthrough Video">
+        <div class="docs-video-media">
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            poster="/video/how-it-works-poster.jpg"
+            src="/video/how-it-works.mp4"
+          ></video>
+        </div>
+        <div class="docs-video-meta">
+          <div class="modal-eyebrow">🎬 WATCH HOW IT WORKS (60 SECONDS)</div>
+          <h2>From Audio &amp; AI Prompt to Glowing Keys in One Minute</h2>
+          <p>Watch the full walkthrough: playing 172 free songs on LUMI or laptop keys, auto-wiring your own song and lyrics for $0, handing <code>/llms-full.txt</code> to any AI agent, linking GitHub albums, and jamming live with friends.</p>
+        </div>
+      </section>
+
       <div class="docs-layout">
         <aside class="docs-sidebar" aria-label="Documentation Sections">
           <div class="docs-toc-card">

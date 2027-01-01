@@ -298,6 +298,27 @@ function buildStaticDocsHtml() {
         text-decoration: none;
       }
       .spec-pill:hover { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+      .docs-video-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: center;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 20px;
+      }
+      .docs-video-strip video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 12px;
+        background: #07080d;
+        border: 1px solid rgba(251, 191, 36, 0.28);
+        display: block;
+      }
+      .docs-video-strip h2 { margin: 0 0 8px; font-size: 21px; }
+      .docs-video-strip p { margin: 0; color: #e4ddd3; font-size: 14px; line-height: 1.55; }
       .docs-grid {
         display: grid;
         grid-template-columns: 270px minmax(0, 1fr);
@@ -387,7 +408,7 @@ function buildStaticDocsHtml() {
       }
       .hidden-prompt { display: none; }
       @media (max-width: 960px) {
-        .docs-grid { grid-template-columns: 1fr; }
+        .docs-grid, .docs-video-strip { grid-template-columns: 1fr; }
         .docs-toc { position: static; }
         .shiosaki-network-tag { display: none; }
       }
@@ -459,6 +480,15 @@ function buildStaticDocsHtml() {
           <a class="spec-pill" href="/docs/AI_OPERATOR_MANUAL.md">AI_OPERATOR_MANUAL.md</a>
           <a class="spec-pill" href="/docs/API_REFERENCE.md">API_REFERENCE.md</a>
           <a class="spec-pill" href="${escHtml(DOCS_URLS.engineRepo)}" target="_blank" rel="noopener noreferrer">GitHub Engine (MIT) ↗</a>
+        </div>
+      </section>
+
+      <section class="docs-video-strip" aria-label="How Shiosaki Keys Works Video">
+        <video controls playsinline preload="metadata" poster="/video/how-it-works-poster.jpg" src="/video/how-it-works.mp4"></video>
+        <div>
+          <div class="docs-eyebrow">WATCH HOW IT WORKS (60 SECONDS)</div>
+          <h2>From Audio &amp; AI Prompt to Glowing Keys in One Minute</h2>
+          <p>Watch the full walkthrough: playing 172 free songs on LUMI or laptop keys, auto-wiring your own song and lyrics for $0, handing <code>/llms-full.txt</code> to any AI agent, linking GitHub albums, and jamming live with friends.</p>
         </div>
       </section>
 

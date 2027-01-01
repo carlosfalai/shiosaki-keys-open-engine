@@ -2992,7 +2992,68 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important
   line-height: 1.5;
   color: #f4efe8;
 }
+/* ==================== HOW IT WORKS VIDEO SHOWCASE (HOME & DOCS) ==================== */
+.home-video-showcase,
+.docs-video-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  background: var(--bg-card);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 18px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+}
+.docs-video-banner {
+  margin-bottom: 0;
+}
+.home-video-frame video,
+.docs-video-media video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background: #07080d;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  display: block;
+  object-fit: cover;
+}
+.home-video-copy,
+.docs-video-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-video-copy h2,
+.docs-video-meta h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--text);
+}
+.home-video-copy p,
+.docs-video-meta p {
+  margin: 0;
+  color: #e4ddd3;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.home-video-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #ddd5c9;
+  font-size: 13.4px;
+  line-height: 1.48;
+}
+.home-video-steps code,
+.docs-video-meta code {
+  color: var(--cyan);
+}
 @media (max-width: 960px) {
-  .docs-layout { grid-template-columns: 1fr; }
+  .docs-layout, .home-video-showcase, .docs-video-banner { grid-template-columns: 1fr; }
   .docs-sidebar { position: static; }
 }

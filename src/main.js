@@ -870,6 +870,7 @@ function renderHome() {
         </p>
         <div class="hero-cta-row">
           <button class="btn-gold btn-lg" id="home-play-catchy">⭐ Play Catchy Part</button>
+          <button class="btn-secondary btn-lg" id="home-watch-video">🎬 Watch How It Works</button>
           <button class="btn-secondary btn-lg" id="home-upload-song">✨ Upload Your Song Free</button>
           <button class="btn-secondary btn-lg" id="home-open-docs">📖 AI &amp; Creator Docs</button>
         </div>
@@ -909,6 +910,33 @@ function renderHome() {
         </div>
       ` : ''}
     </div>
+
+    <section class="home-video-showcase" id="home-video-showcase" aria-label="How Shiosaki Keys Works Video">
+      <div class="home-video-frame">
+        <video
+          id="home-how-it-works-video"
+          controls
+          playsinline
+          preload="metadata"
+          poster="/video/how-it-works-poster.jpg"
+          src="/video/how-it-works.mp4"
+        ></video>
+      </div>
+      <div class="home-video-copy">
+        <div class="modal-eyebrow">🎬 60-SECOND WALKTHROUGH · 100% FREE MIT OPEN ENGINE</div>
+        <h2>How Shiosaki Keys Works</h2>
+        <p>See how anyone or any AI turns songs and lyrics into playable glowing-key piano games for $0 with zero downloads.</p>
+        <ol class="home-video-steps">
+          <li><strong>Plug In &amp; Play:</strong> Connect ROLI LUMI Keys or use laptop keys to play 172 songs immediately.</li>
+          <li><strong>Engineer &amp; Upload Free:</strong> Drop an original song + lyrics in browser, or hand <code>/docs/</code> to ChatGPT, Claude, Gemini, or Codex.</li>
+          <li><strong>Own &amp; Jam Live:</strong> Host GitHub albums forever, keep 100% of PayPal/Zelle QR tips, and jam two-hand duets live.</li>
+        </ol>
+        <div class="docs-action-row">
+          <button class="btn-gold btn-sm" id="home-vid-upload">✨ Upload Your Song Free</button>
+          <button class="btn-secondary btn-sm" id="home-vid-docs">📖 Open AI Docs</button>
+        </div>
+      </div>
+    </section>
 
     <div class="quick-albums-grid">
       <button class="quick-album-card poster-card" data-jump-album="Christmas Classics">
@@ -952,11 +980,26 @@ function renderHome() {
   el.querySelector('#home-play-catchy')?.addEventListener('click', () => {
     if (featured) startSong(featured.id, { catchyOnly: true });
   });
+  el.querySelector('#home-watch-video')?.addEventListener('click', () => {
+    const card = el.querySelector('#home-video-showcase');
+    const vid = el.querySelector('#home-how-it-works-video');
+    card?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    if (vid && typeof vid.play === 'function') {
+      vid.play().catch(() => {});
+    }
+  });
   el.querySelector('#home-upload-song')?.addEventListener('click', () => {
     setCreatorStudioSubTab('studio');
     switchView('creator');
   });
   el.querySelector('#home-open-docs')?.addEventListener('click', () => {
+    switchView('docs');
+  });
+  el.querySelector('#home-vid-upload')?.addEventListener('click', () => {
+    setCreatorStudioSubTab('studio');
+    switchView('creator');
+  });
+  el.querySelector('#home-vid-docs')?.addEventListener('click', () => {
     switchView('docs');
   });
   el.querySelector('#home-card-song-vault')?.addEventListener('click', () => {
