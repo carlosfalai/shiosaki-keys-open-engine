@@ -161,8 +161,8 @@ export function renderDocsView(
             controls
             playsinline
             preload="metadata"
-            poster="/video/how-it-works-poster.jpg"
-            src="/video/how-it-works.mp4"
+            poster="/video/how-it-works-poster.jpg?v=2"
+            src="/video/how-it-works.mp4?v=2"
           ></video>
         </div>
         <div class="docs-video-meta">
